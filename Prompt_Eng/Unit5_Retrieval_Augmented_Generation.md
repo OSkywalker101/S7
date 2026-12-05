@@ -249,6 +249,17 @@ Ragas adds two more: **Faithfulness** (is the answer consistent with the provide
 
 ---
 
+## Memory Hooks (mnemonics to recall fast)
+- **RAG = R-A-G** = **R**etrieve → **A**ugment (context in prompt) → **G**enerate.
+- **Pipeline — "Little Snakes Eat Small Round Grapes"** = **L**oad → **S**plit → **E**mbed → **S**tore → **R**etrieve → **G**enerate.
+- **One ruler rule:** *embed the user query with the **same** embedding model used for the documents.*
+- **Three search categories — "D-R-R"** = **D**ense retrieval → **R**eranking → **RAG**.
+- **Retrieval metrics ladder — "P@k → AP → MAP"**; use **nDCG** for graded relevance.
+- **Advanced RAG ladder — "Rewrite → Multi-query → Multi-hop → Route → Agentic"** (increasing LLM autonomy).
+- **Text splitting = the retrieval ceiling:** chunk size + overlap decide what can ever be found.
+
+---
+
 ## 9. Quick Revision & Exam Strategy
 
 ### One-liners

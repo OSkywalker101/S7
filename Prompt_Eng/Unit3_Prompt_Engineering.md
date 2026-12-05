@@ -154,6 +154,7 @@ Few-shot:    [Instruction] + [Example1] + [Example2] + … + [Question]
 - Verification = have the model (or a second pass/checker) evaluate its own answer against constraints.
 
 ### 8.2 Techniques
+- **Verification types:** factual (are claims true?), arithmetic (do numbers add up?), schema (valid JSON/fields?), rule/constraint (limits met?), citation/source (supported by the context?).
 - **Grounding & self-check prompts:** "Verify the claims against the given context."
 - **Structured validation:** parse output (regex, JSON schema, output parsers in LangChain) and re-prompt on failure ("Return only valid JSON with keys…").
 - **Consistency checks:** cross-example agreement; LLM-as-judge (pairwise comparisons — LangChain evals), string-distance metrics (Levenshtein), embedding distance.
@@ -186,6 +187,24 @@ Pipeline practice (Phoenix):
 3. **Eval**: define metrics (accuracy, format-validity, embedding similarity, LLM-as-judge); run variants (e.g., zero-shot vs few-shot CSV experiments in the book).
 4. **Optimize**: change instructions/examples/schedule; use **DSPy** style automated optimization; track **token costs**.
 5. **Monitor**: log inputs/outputs, feedback (thumbs up/down → scores per variant — Phoenix's real experiment).
+
+### 10.1 Common Prompting Failures (exam-ready list)
+- **Ambiguous task** → model guesses the objective.
+- **Missing context** → generic, unsupported output.
+- **Conflicting instructions** → inconsistent answers.
+- **No output-format spec** → unparseable result.
+- **No verification** → well-formed but wrong answers slip through.
+- **Too many constraints/examples** → context overflow or over-fitting to examples.
+> Fix loop: *clarify task → add relevant context → remove conflicts → state format → verify.*
+
+## Memory Hooks (mnemonics to recall fast)
+- **Ingredients — "I C I O P E"**: **I**nstruction, **C**ontext, **I**nput, **O**utput format, **P**ersona/role, **E**xamples.
+- **Technique ladder — "Example → Chain → Think → Vote → Branch → Verify → Constrain"**: few-shot → chain prompting → CoT → self-consistency → ToT → verification → grammar sampling.
+- **CoT vs SC vs ToT — "1 path / many votes / branching tree".**
+- **Few-shot 3 drawbacks — "C-B-S"**: **C**ontext cost, **B**ias/anchoring, **S**purious patterns.
+- **Verification ladder — "Parse → Regenerate → Grammar-decode"**: cheap post-hoc → retry → guaranteed-valid decoding.
+- **Grammar sampling = format valid, not content true.**
+- **Game of 24 — CoT 4% vs ToT 74%** (quote this number!).
 
 ---
 

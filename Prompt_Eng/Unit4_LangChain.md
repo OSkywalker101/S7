@@ -121,9 +121,14 @@ result = chain.invoke({"industry":"medical","context":"...","principles":"..."})
 
 - High-level abstraction for turning the LLM's **free-text string into structured objects** (replaces hand-written regex).
 - Available parsers (current list):
+  - **StrOutputParser** — returns the raw string (usual final link in an LCEL chain).
   - **List parser** — comma-separated items → list.
   - **Datetime parser** — parses output into datetime.
+  - **Enum parser** — restricts output to one of the allowed values.
+  - **JSON parser** — parses output into a Python dict/list.
   - **Pydantic (JSON) / Structured output parsers** — validate output against a **schema** (returns dicts / typed objects).
+  - **Auto-fixing parser** — asks the LLM to repair malformed output.
+  - **Retry parser** — re-prompts the model with the parse error when parsing fails.
 - Usage: `PydanticOutputParser(...)` → attach via `| parser` at the end of the LCEL chain.
 - Pair with **few-shot examples** written in the target format to reduce parse failures.
 
@@ -179,7 +184,7 @@ user msg → model(tools=functions) → model returns tool_calls
 ### 8.3 Creating Few-Shot Prompt Templates
 - **k-shot / fixed-length examples:** inject a fixed set of example input→output pairs into the prompt.
 - **Selecting few-shot examples by length:** `LengthBasedExampleSelector` — picks examples whose token length budget fits the remaining context (controls cost, avoids blowing the context window).
-- **Limitations with few-shot examples (carry-over from Unit III):** context-window cost; anchoring/oversampling biases; overfit to example patterns. Selectors mitigate cost; realistic-balanced example sets mitigate bias.
+- **Limitations with few-shot examples (carry-over from Unit III):** context-window cost; anchoring/oversampling biases; overfit to example patterns; order sensitivity (example order changes output); maintenance (examples must stay correct). Selectors mitigate cost; realistic-balanced example sets mitigate bias.
 
 ---
 
@@ -230,6 +235,17 @@ from langchain.chat_models import ChatOpenAI
 # load → split → embed → Chroma store → RetrievalQA chain over the store
 ```
 - Atkinson's worked case: **LangChain + SQL/Google search agents** generate step-by-step reasoning chains for high-level questions.
+
+---
+
+## Memory Hooks (mnemonics to recall fast)
+- **Six modules — "My Real Chain Acts More Cool"** = **M**odel I/O, **R**etrieval, **C**hains, **A**gents, **M**emory, **C**allbacks.
+- **Messages — "S-H-A"** = **S**ystem (rules), **H**uman (question), **A**I (answer).
+- **LCEL pipeline — "P-M-P"** = `prompt | model | parser` (data flows left → right; order matters).
+- **Function-calling loop — "Ask → Decide → Call → Observe → Answer".**
+- **Agent loop — "Think → Act → Observe"** (ReAct).
+- **Parsers — "S-L-D-E-J-P-A-R"** = Str, List, Datetime, Enum, JSON, Pydantic, Auto-fixing, Retry.
+- **Memory (extra) — "Buffer → Window → Summary → SummaryBuffer → TokenBuffer"** (full → recent-k → summarised → hybrid → token-capped).
 
 ---
 
